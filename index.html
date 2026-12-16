@@ -95,6 +95,7 @@ h1 b{color:var(--gold)}
 body.pres .wrap{max-width:1500px}
 body.pres .stage{max-height:62vh}
 body.v3 #cv,body.v3 .zoom,body.v3 .compass,body.v3 .hud,body.v3 .tag{display:none!important}body.full .stage{position:fixed;left:0;top:0;right:0;bottom:0;max-height:none;height:100dvh;z-index:5;border-radius:0}body.full .strip,body.full .ctrl{display:none}
+@media(min-width:700px){.dlg{position:static;transform:none;width:100%;max-height:none;margin-top:12px;box-shadow:0 0 0 2px #000,0 10px 30px #0008}.stage{max-height:48vh}body.pres .dlg{width:100%}.dlgsp{height:40px}}
 body.pres .dlg{width:min(1040px,calc(100% - 40px));font-size:23px;padding:20px 26px 22px}
 body.pres .dlg h3{font-size:34px}
 body.pres .dlg .facts,body.pres .dlg table,body.pres .opt small,body.pres .dlg .chip{font-size:20px}
@@ -140,14 +141,14 @@ input[type=range]{width:100%;accent-color:#e9c25c}
 </div></div>
 <div class="strip"><canvas id="prof"></canvas></div>
 <div class="ctrl"><button class="btn pri" id="bRun" disabled></button><button class="btn" id="bEat" disabled></button><button class="btn" id="bSkip" disabled></button><button class="btn" id="bReset"></button><div class="bag" id="bag"></div></div>
-<div style="height:260px"></div>
-</div>
-<button class="btn pri" id="peek" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10"></button>
 <div class="dlg" id="dlg" hidden role="dialog" aria-live="polite">
 <span class="chip" id="dTag"></span><h3 id="dTitle"></h3><p id="dBody"></p><div class="facts" id="dFacts"></div>
 <div class="opts" id="dOpts"></div><div class="fb" id="dFb" hidden></div>
 <div class="row"><span id="dInfo" style="font-size:14px;color:var(--dim)"></span><button class="btn pri" id="dGo" hidden></button></div>
 </div>
+<div class="dlgsp"></div>
+</div>
+<button class="btn pri" id="peek" hidden style="position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10"></button>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -292,7 +293,7 @@ function statics(){$('sub').textContent=u('sub');$('bPres').textContent=u('pres'
  $('bag').innerHTML=(D?SUP():[]).filter(x=>cnt(x.id)>0).map(x=>`<span>${L(x.s)} ×${cnt(x.id)}</span>`).join('')+`<span>${u('kcalSum')} ${D?packKcal():0} kcal</span>`;$('bEat').textContent=u('eat');$('bEat').disabled=!(S.phase==='run'&&dlg.hidden);document.documentElement.lang=Lg.lang}
 const packKcal=()=>SUP().reduce((a,x)=>a+cnt(x.id)*x.kcal,0);
 const val=v=>typeof v==='function'?v():v;
-function open(tag,title,body,facts){$('peek').hidden=true;sfx.blip();$('dTag').textContent=tag;$('dTitle').textContent=title;$('dBody').textContent=body;$('dBody').hidden=!body;$('dFacts').innerHTML=(facts||[]).map(f=>`<span>${f}</span>`).join('');$('dOpts').innerHTML='';$('dOpts').className='opts';$('dFb').hidden=true;const g=$('dGo');g.hidden=true;g.disabled=false;$('dInfo').textContent='';dlg.hidden=false;dlg.scrollTop=0}
+function open(tag,title,body,facts){setTimeout(()=>{if(innerWidth>=700&&!dlg.hidden&&!document.body.classList.contains('full'))dlg.scrollIntoView({behavior:'smooth',block:'nearest'})},60);$('peek').hidden=true;sfx.blip();$('dTag').textContent=tag;$('dTitle').textContent=title;$('dBody').textContent=body;$('dBody').hidden=!body;$('dFacts').innerHTML=(facts||[]).map(f=>`<span>${f}</span>`).join('');$('dOpts').innerHTML='';$('dOpts').className='opts';$('dFb').hidden=true;const g=$('dGo');g.hidden=true;g.disabled=false;$('dInfo').textContent='';dlg.hidden=false;dlg.scrollTop=0}
 const sub=(t,extra)=>L(t).replace(/\{(\w+)\}/g,(m,k)=>{const v={left:(LEN-(extra&&extra.k!=null?extra.k:S.k)).toFixed(1),water:Math.max(0,Math.round(S.water)),energy:Math.max(0,Math.round(S.energy)),slope:extra&&extra.slope!=null?extra.slope:'',target:dur0(S.T||0),now:fmt(S.min),cutoff:(()=>{const c=ST(SEC().to).cutoff;return c?fmt(c):'-'})(),margin:(()=>{const c=ST(SEC().to).cutoff;return c?Math.round(c-S.min):'-'})()}[k];return v==null?m:v});
 const cond=c=>!c||((c.runner==null||c.runner===S.runner)&&(c.has==null||S.items.has(c.has))&&(c.no==null||!S.items.has(c.no))&&(c.energyLt==null||S.energy<c.energyLt)&&(c.energyGte==null||S.energy>=c.energyGte)&&(c.waterLt==null||S.water<c.waterLt)&&(c.waterGte==null||S.water>=c.waterGte));
 function fx(f){if(!f)return;if(f.waterTo!=null)S.water=Math.max(S.water,f.waterTo);if(f.water)S.water=Math.min(100,S.water+f.water);if(f.energy)S.energy=Math.min(100,S.energy+f.energy);if(f.min)S.min+=f.min;if(f.slowKm)S.slowUntil=S.k+f.slowKm}
